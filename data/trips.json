@@ -1,0 +1,25 @@
+[
+  {
+    "id": "bea103a5-9651-4e17-8fcd-82692a7aa6a1",
+    "title": "mi fav",
+    "origin": {
+      "name": "Toluca de Lerdo, Estado de México, México",
+      "lat": 19.28786,
+      "lon": -99.65324
+    },
+    "destination": {
+      "name": "Jiquipilco, Estado de México, México",
+      "lat": 19.55761,
+      "lon": -99.60824
+    },
+    "distance": 51153.1,
+    "duration": 2647.1,
+    "distanceLabel": "51.2 km",
+    "durationLabel": "44 min",
+    "transport": "car",
+    "transportLabel": "en auto",
+    "notes": "mi lugar fa",
+    "createdAt": "2026-11-26T04:48:47.830Z",
+    "updatedAt": "2026-11-26T04:49:41.188Z"
+  }
+]
