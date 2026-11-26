@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <!-- Define la codificación de caracteres para permitir acentos, ñ y símbolos -->
+    <meta charset="UTF-8">
+
+    <!-- Hace que la página se adapte correctamente a celulares, tablets y computadoras -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Título que aparece en la pestaña del navegador -->
+    <title>Planificador de Rutas con Clima</title>
+
+    <!-- Importa los estilos de Leaflet, biblioteca utilizada para mostrar mapas -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Conecta el archivo CSS propio donde se encuentra el diseño de la página -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ENCABEZADO PRINCIPAL DE LA PÁGINA -->
+<header>
+
+    <!-- Identificador del grupo o proyecto -->
+    <div class="author">ITIID-42</div>
+
+    <!-- Título y descripción de las tecnologías utilizadas -->
+    <div class="header-title">
+        <h1>Planificador de Rutas con Clima</h1>
+
+        <!-- Indica los servicios externos que utiliza el sistema -->
+        <p>Rutas con OSRM · Lugares con OpenStreetMap · Clima en tiempo real con Open-Meteo</p>
+    </div>
+
+    <!-- Información de los creadores del proyecto -->
+    <div class="creator">
+        <span>Creado por</span>
+        <strong>ITIID-42</strong>
+    </div>
+
+</header>
+
+
+<!-- CONTENIDO PRINCIPAL DE LA APLICACIÓN -->
+<main>
+
+    <!-- SECCIÓN DE PRESENTACIÓN -->
+    <section class="hero">
+
+        <!-- Icono decorativo de navegación -->
+        <div class="location-icon">🧭</div>
+
+        <div>
+            <!-- Mensaje principal para el usuario -->
+            <h2>Encuentra la mejor ruta y revisa el clima</h2>
+
+            <!-- Explica brevemente la función de la aplicación -->
+            <p>Escribe un origen y un destino, y te muestro el camino, el tiempo de viaje y cómo está el clima.</p>
+        </div>
+
+    </section>
+
+
+    <!-- CONTENEDOR DEL BUSCADOR DE RUTAS -->
+    <div class="search-container route-search">
+
+        <!-- AGRUPA LOS CAMPOS DE ORIGEN Y DESTINO -->
+        <div class="route-fields">
+
+            <!-- CAMPO PARA INTRODUCIR EL ORIGEN -->
+            <div class="input-wrapper">
+
+                <!-- Icono que identifica el punto de partida -->
+                <span class="search-icon">🟢</span>
+
+                <!-- Campo donde el usuario escribe el lugar de origen -->
+                <input
+                    type="text"
+                    id="originInput"
+                    placeholder="Origen (ej. Toluca)"
+                    autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="originSuggestions"
+                >
+
+                <!-- Aquí JavaScript muestra las sugerencias de lugares de origen -->
+                <div
+                    class="suggestions"
+                    id="originSuggestions"
+                    role="listbox"
+                    aria-label="Sugerencias de origen">
+                </div>
+
+                <!-- Botón para obtener la ubicación actual del usuario -->
+                <button
+                    type="button"
+                    id="locBtn"
+                    class="loc-btn"
+                    title="Usar mi ubicación actual">
+                    📍
+                </button>
+
+            </div>
+
+
+            <!-- CAMPO PARA INTRODUCIR EL DESTINO -->
+            <div class="input-wrapper">
+
+                <!-- Icono que identifica el punto de llegada -->
+                <span class="search-icon">🔴</span>
+
+                <!-- Campo donde el usuario escribe el lugar de destino -->
+                <input
+                    type="text"
+                    id="destInput"
+                    placeholder="Destino (ej. Ciudad de México)"
+                    autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="destSuggestions"
+                >
+
+                <!-- Contenedor donde se muestran las sugerencias del destino -->
+                <div
+                    class="suggestions"
+                    id="destSuggestions"
+                    role="listbox"
+                    aria-label="Sugerencias de destino">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SELECTOR DEL MEDIO DE TRANSPORTE -->
+        <div class="mode-switch" id="modeSwitch">
+
+            <!-- Opción para calcular rutas en automóvil -->
+            <button type="button" data-mode="car" class="active">
+                🚗 Auto
+            </button>
+
+            <!-- Opción para calcular rutas en bicicleta -->
+            <button type="button" data-mode="bike">
+                🚴 Bici
+            </button>
+
+            <!-- Opción para calcular rutas caminando -->
+            <button type="button" data-mode="foot">
+                🚶 A pie
+            </button>
+
+        </div>
+
+
+        <!-- BOTÓN QUE INICIA EL CÁLCULO DE LA RUTA -->
+        <!-- JavaScript detecta este botón mediante su identificador searchBtn -->
+        <button id="searchBtn">🧭 Calcular ruta</button>
+
+    </div>
+
+
+    <!-- INDICADOR DE CARGA -->
+    <!-- Permite informar al usuario que el sistema está procesando su solicitud -->
+    <!-- La clase hidden mantiene este elemento oculto hasta que JavaScript lo active -->
+    <div id="loading" class="loading hidden">
+
+        <!-- Elemento visual que representa una animación de carga -->
+        <div class="spinner"></div>
+
+        <!-- Mensaje que aparece mientras se consulta la ruta y el clima -->
+        <span>Calculando la mejor ruta y consultando el clima...</span>
+
+    </div>
+
+
+    <!-- ÁREA DONDE SE MOSTRARÁN LOS RESULTADOS DE LA BÚSQUEDA -->
+    <div id="resultArea">
+
+        <!-- Tarjeta inicial que aparece antes de calcular una ruta -->
+        <div class="result-card">
+
+            <div class="empty-state">
+
+                <!-- Icono decorativo -->
+                <div class="empty-icon">🛰️</div>
+
+                <!-- Mensaje inicial -->
+                <h2>Esperando ruta</h2>
+
+                <!-- Instrucciones para utilizar el buscador -->
+                <p>
+                    Introduce un origen y un destino para ver la mejor ruta,
+                    la distancia, el tiempo estimado y el clima en ambos puntos.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SECCIÓN DE HISTORIAL DE VIAJES GUARDADOS -->
+    <section class="saved-trips-section" id="savedTripsSection">
+
+        <!-- ENCABEZADO DE LA SECCIÓN DE VIAJES -->
+        <div class="saved-trips-heading">
+
+            <div>
+
+                <!-- Etiqueta descriptiva del historial -->
+                <span class="label">TU HISTORIAL DE AVENTURAS</span>
+
+                <!-- Título de la sección -->
+                <h2>Mis viajes</h2>
+
+                <!-- Explicación de las funciones disponibles en esta sección -->
+                <p>
+                    Guarda tus recorridos, actualiza sus detalles
+                    o elimina los que ya no necesites.
+                </p>
+
+            </div>
+
+            <!-- Icono decorativo de equipaje -->
+            <div class="saved-trips-icon">🧳</div>
+
+        </div>
+
+
+        <!-- MENSAJE DE ESTADO DE LA CONEXIÓN CON EL HISTORIAL -->
+        <!-- aria-live permite que lectores de pantalla anuncien los cambios de estado -->
+        <div
+            id="tripsStatus"
+            class="trips-status"
+            aria-live="polite">
+
+            Conectando con tu biblioteca de viajes...
+
+        </div>
+
+
+        <!-- CONTENEDOR DINÁMICO DE LOS VIAJES GUARDADOS -->
+        <!-- JavaScript inserta aquí los recorridos recuperados del almacenamiento -->
+        <div id="savedTripsList" class="saved-trips-list"></div>
+
+    </section>
+
+</main>
+
+
+<!-- IMPORTA LA BIBLIOTECA LEAFLET PARA TRABAJAR CON MAPAS -->
+<!-- Se coloca antes del archivo JavaScript para que Leaflet esté disponible -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- CONECTA EL ARCHIVO JAVASCRIPT PRINCIPAL -->
+<!-- Aquí se programa la búsqueda de lugares, cálculo de rutas, clima e historial -->
+<script src="app.js"></script>
+
+</body>
+</html>

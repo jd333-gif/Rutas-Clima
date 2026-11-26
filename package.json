@@ -1,0 +1,14 @@
+{
+  "name": "mas-alla-del-destino",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Planificador de rutas con información climática y biblioteca de viajes con API REST.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
